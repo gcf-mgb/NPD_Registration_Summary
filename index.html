@@ -5,12 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>National Policy Dialogue 2026 Tracker</title>
-
-<div id="lastUpdated"
-     style="color:#777;font-size:13px;margin-top:-12px;margin-bottom:20px;">
-    Last Updated: Loading...
-</div>
+<title>National Policy Dialogue Registration Tracker</title>
 
 <style>
 * {
@@ -186,6 +181,10 @@ tr:hover {
     box-shadow: 0 4px 15px rgba(0,0,0,.25);
 }
 
+.modal-content.wide {
+    max-width: 1100px;
+}
+
 .modal-header {
     display: flex;
     justify-content: space-between;
@@ -205,10 +204,32 @@ tr:hover {
     padding: 8px 14px;
     cursor: pointer;
     font-size: 14px;
+    flex-shrink: 0;
 }
 
-.mayor-list {
+.mayor-list,
+.other-list {
     margin-top: 15px;
+}
+
+.modal-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.modal-table-wrap table {
+    min-width: 600px;
+}
+
+.other-table th {
+    position: static;
+}
+
+#lastUpdated {
+    color: #777;
+    font-size: 13px;
+    margin-top: -12px;
+    margin-bottom: 20px;
 }
 
 @media(max-width: 950px) {
@@ -249,7 +270,9 @@ tr:hover {
 
 <body>
 
-<h1>National Policy Dialogue 2026 Tracker</h1>
+<h1>National Policy Dialogue Registration Tracker</h1>
+
+<div id="lastUpdated">Last Updated: Loading...</div>
 
 <!-- SUMMARY CARDS -->
 
@@ -262,7 +285,6 @@ tr:hover {
 
     <div
         class="card summary-card clickable"
-        id="mayorCard"
         role="button"
         tabindex="0"
         onclick="showMayors()"
@@ -271,6 +293,23 @@ tr:hover {
         <div>Municipal Mayors</div>
         <div id="mayors" class="value">0</div>
         <div class="card-hint">Click to view mayor locations</div>
+    </div>
+
+    <div class="card summary-card">
+        <div>Provincial Representatives</div>
+        <div id="provincialRepresentatives" class="value">0</div>
+    </div>
+
+    <div
+        class="card summary-card clickable"
+        role="button"
+        tabindex="0"
+        onclick="showOtherParticipants()"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showOtherParticipants();}"
+    >
+        <div>Other Participants</div>
+        <div id="otherParticipants" class="value">0</div>
+        <div class="card-hint">Click to view participant list</div>
     </div>
 
     <div class="card summary-card">
@@ -289,6 +328,7 @@ tr:hover {
     </div>
 
 </div>
+
 
 <!-- MAYOR LOCATIONS MODAL -->
 
@@ -309,6 +349,28 @@ tr:hover {
     </div>
 
 </div>
+
+
+<!-- OTHER PARTICIPANTS MODAL -->
+
+<div id="otherModal" class="modal"
+     onclick="if(event.target===this)closeOtherParticipants()">
+
+    <div class="modal-content wide">
+
+        <div class="modal-header">
+            <h2>Other Participants</h2>
+            <button class="close-button" onclick="closeOtherParticipants()">Close</button>
+        </div>
+
+        <p id="otherTotal" style="color:#555;"></p>
+
+        <div id="otherList" class="other-list"></div>
+
+    </div>
+
+</div>
+
 
 <!-- REGION / PROVINCE / MUNICIPALITY -->
 
@@ -338,6 +400,7 @@ tr:hover {
     </div>
 
 </div>
+
 
 <script>
 
@@ -476,39 +539,21 @@ function getProvinceParticipants(province) {
 
 
 // ======================================================
-// GET ALL LGUs FROM PSGC
+// TOTAL PROVINCIAL REPRESENTATIVES
 // ======================================================
 
-function getAllLGUs() {
+function getTotalProvincialRepresentatives() {
 
-    const results = [];
-
-    for (const region in psgc) {
-
-        for (const province in psgc[region]) {
-
-            (psgc[region][province] || []).forEach(lgu => {
-
-                results.push({
-                    name: lgu.name,
-                    type: lgu.type || "",
-                    province: province || "",
-                    region: region
-                });
-
-            });
-
-        }
-
-    }
-
-    return results;
+    return (dashboard.provinceParticipants || [])
+        .reduce((total, item) => {
+            return total + Number(item.count || 0);
+        }, 0);
 
 }
 
 
 // ======================================================
-// DESIGNATION MATCHING
+// IDENTIFY MUNICIPAL MAYORS
 // ======================================================
 
 function getDesignation(person) {
@@ -542,6 +587,74 @@ function isMunicipalMayor(person) {
 
 
 // ======================================================
+// IDENTIFY PROVINCIAL-LEVEL PARTICIPANTS
+// Uses the same location rule as the existing
+// Provincial Participant Designations list.
+// ======================================================
+
+function isProvincialRepresentative(person) {
+
+    const province = String(
+        person["Official Province"] || ""
+    ).trim();
+
+    const municipality = String(
+        person["Official Municipality"] || ""
+    ).trim();
+
+    return province !== "" && municipality === "";
+
+}
+
+
+// ======================================================
+// OTHER PARTICIPANTS
+// Excludes Municipal Mayors and Provincial
+// Representatives to avoid double-counting.
+// ======================================================
+
+function getOtherParticipants() {
+
+    return Array.isArray(dashboard.otherParticipants)
+        ? dashboard.otherParticipants
+        : [];
+
+}
+
+
+// ======================================================
+// GET ALL LGUs FROM PSGC
+// ======================================================
+
+function getAllLGUs() {
+
+    const results = [];
+
+    for (const region in psgc) {
+
+        for (const province in psgc[region]) {
+
+            (psgc[region][province] || []).forEach(lgu => {
+
+                results.push({
+                    name: lgu.name,
+                    type: lgu.type || "",
+                    province: province || "",
+                    region: region
+                });
+
+            });
+
+        }
+
+    }
+
+    return results;
+
+}
+
+
+// ======================================================
 // INITIALIZE DASHBOARD
 // ======================================================
 
@@ -550,6 +663,7 @@ function initialize() {
     document.getElementById("totalParticipants").innerText =
         Number(dashboard.totalParticipants || 0).toLocaleString();
 
+    // Municipal Mayors
     const mayors = getDesignationDetails().filter(
         isMunicipalMayor
     );
@@ -557,6 +671,22 @@ function initialize() {
     document.getElementById("mayors").innerText =
         mayors.length.toLocaleString();
 
+    // Provincial Representatives
+    const provincialCount = getTotalProvincialRepresentatives();
+
+    document.getElementById("provincialRepresentatives").innerText =
+        provincialCount.toLocaleString();
+
+    // Other Participants
+    const otherParticipantsCount = Number(
+        dashboard.otherParticipantsCount ??
+        getOtherParticipants().length
+    );
+
+    document.getElementById("otherParticipants").innerText =
+        otherParticipantsCount.toLocaleString();
+
+    // LGU Coverage
     const allLGUs = getAllLGUs();
 
     const total = allLGUs.length;
@@ -577,15 +707,15 @@ function initialize() {
     document.getElementById("uncoveredLGUs").innerText =
         uncovered.toLocaleString();
 
-    document.getElementById("lastUpdated").innerText =
-    "Last Updated: " + (dashboard.lastUpdated || "Unavailable");
-    
     document.getElementById("coveragePercent").innerText =
         (
             total > 0
             ? covered / total * 100
             : 0
         ).toFixed(1) + "%";
+
+    document.getElementById("lastUpdated").innerText =
+        "Last Updated: " + (dashboard.lastUpdated || "Unavailable");
 
     renderRegions();
 
@@ -664,6 +794,7 @@ function showMayors() {
     } else {
 
         let html = `
+            <div class="modal-table-wrap">
             <table>
                 <thead>
                     <tr>
@@ -690,6 +821,7 @@ function showMayors() {
         html += `
                 </tbody>
             </table>
+            </div>
         `;
 
         mayorList.innerHTML = html;
@@ -709,6 +841,97 @@ function closeMayors() {
 
 
 // ======================================================
+// SHOW OTHER PARTICIPANTS
+// NO INDIVIDUAL NAMES OR CONTACT DETAILS
+// ======================================================
+
+// ======================================================
+// SHOW OTHER PARTICIPANTS
+// NO INDIVIDUAL NAMES OR CONTACT DETAILS
+// ======================================================
+
+function showOtherParticipants() {
+
+    const otherList = document.getElementById("otherList");
+
+    const participants = getOtherParticipants();
+
+    document.getElementById("otherTotal").innerText =
+        "Total other participants: " +
+        participants.length.toLocaleString();
+
+    if (participants.length === 0) {
+
+        otherList.innerHTML =
+            '<div class="empty-message">No other participants found.</div>';
+
+    } else {
+
+        const sortedParticipants = [...participants].sort((a, b) => {
+
+            const typeCompare =
+                String(a["Type of Participation"] || "").localeCompare(
+                    String(b["Type of Participation"] || "")
+                );
+
+            if (typeCompare !== 0) {
+                return typeCompare;
+            }
+
+            return String(a["AGENCY / OFFICE / LGU"] || "").localeCompare(
+                String(b["AGENCY / OFFICE / LGU"] || "")
+            );
+
+        });
+
+        let html = `
+            <div class="modal-table-wrap">
+            <table class="other-table">
+                <thead>
+                    <tr>
+                        <th>AGENCY / OFFICE / LGU</th>
+                        <th>DESIGNATION / POSITION</th>
+                        <th>TYPE OF PARTICIPATION</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        sortedParticipants.forEach(person => {
+
+            html += `
+                <tr>
+                    <td>${escapeHTML(person["AGENCY / OFFICE / LGU"] || "-")}</td>
+                    <td>${escapeHTML(person["DESIGNATION / POSITION"] || "-")}</td>
+                    <td>${escapeHTML(person["Type of Participation"] || "-")}</td>
+                </tr>
+            `;
+
+        });
+
+        html += `
+                </tbody>
+            </table>
+            </div>
+        `;
+
+        otherList.innerHTML = html;
+
+    }
+
+    document.getElementById("otherModal").style.display = "block";
+
+}
+
+function closeOtherParticipants() {
+    const modal = document.getElementById("otherModal");
+
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+// ======================================================
 // REGION PANEL
 // ======================================================
 
@@ -722,8 +945,13 @@ function renderRegions() {
 
         let total = 0;
         let covered = 0;
+        let regionalParticipants = 0;
 
         for (const province in psgc[region]) {
+
+            if (province.trim() !== "") {
+                regionalParticipants += getProvinceParticipants(province);
+            }
 
             (psgc[region][province] || []).forEach(lgu => {
 
@@ -749,6 +977,9 @@ function renderRegions() {
 
         div.innerHTML = `
             <b>${escapeHTML(region)}</b>
+            <br>
+            Provincial Representatives:
+            ${regionalParticipants.toLocaleString()}
             <br>
             Coverage: ${covered}/${total}
         `;
@@ -866,7 +1097,6 @@ function renderProvinces(region) {
 
     for (const province in psgc[region]) {
 
-        // Ignore blank province keys
         if (!province.trim()) continue;
 
         const provinceLGUs = psgc[region][province] || [];
@@ -900,10 +1130,10 @@ function renderProvinces(region) {
         div.innerHTML = `
             <b>${escapeHTML(province)}</b>
             <br>
-            Coverage: ${covered}/${total}
-            <br>
-            Province Participants:
+            Provincial Representatives:
             ${provinceParticipants.toLocaleString()}
+            <br>
+            Coverage: ${covered}/${total}
         `;
 
         div.onclick = () => {
@@ -955,10 +1185,42 @@ function renderMunicipalities(province, lgus, region) {
         ) > 0
     ).length;
 
+    const provincialParticipants = getDesignationDetails().filter(person =>
+        normalizeText(person["Official Province"]) === normalizeText(province) &&
+        !String(person["Official Municipality"] || "").trim()
+    );
+
+    const provincialDesignations = [
+        ...new Set(
+            provincialParticipants
+                .map(person => String(person["DESIGNATION / POSITION"] || "").trim())
+                .filter(Boolean)
+        )
+    ].sort();
+
+    const provinceParticipants = getProvinceParticipants(province);
+
     let html = `
         <div class="card section-card">
 
             <h3>${escapeHTML(province)}</h3>
+
+            <strong>Provincial Representatives:</strong>
+            ${provinceParticipants.toLocaleString()}
+
+            <br>
+
+            <strong>Provincial Participant Designations:</strong>
+
+            <ul>
+                ${
+                    provincialDesignations.length
+                        ? provincialDesignations.map(designation =>
+                            `<li>${escapeHTML(designation)}</li>`
+                        ).join("")
+                        : "<li>-</li>"
+                }
+            </ul>
 
             <strong>Total LGUs:</strong>
             ${sortedLGUs.length}
@@ -1180,13 +1442,14 @@ function renderNCRMunicipalities(region) {
 
 
 // ======================================================
-// CLOSE MODAL WITH ESCAPE KEY
+// CLOSE MODALS WITH ESCAPE KEY
 // ======================================================
 
 document.addEventListener("keydown", event => {
 
     if (event.key === "Escape") {
         closeMayors();
+        closeOtherParticipants();
     }
 
 });
