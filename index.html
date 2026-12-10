@@ -273,6 +273,9 @@
     <h1>National Policy Dialogue Registration Tracker</h1>
 
     <div id="lastUpdated">Last Updated: Loading...</div>
+    <div id="refreshStatus" style="font-size:12px;color:#777;margin-bottom:15px;">
+        🔄 Connecting...
+    </div>
 
     <!-- SUMMARY CARDS -->
 
@@ -408,18 +411,32 @@
 
         Promise.all([
 
-            fetch(DASHBOARD_JSON_URL).then(response => {
+            fetch(
+                DASHBOARD_JSON_URL + "?t=" + Date.now()
+            ).then(response => {
+
                 if (!response.ok) {
-                    throw new Error("Unable to load dashboard.json from Web App");
+                    throw new Error(
+                        "Unable to load dashboard.json from Web App"
+                    );
                 }
+
                 return response.json();
+
             }),
 
-            fetch(PSGC_JSON_URL).then(response => {
+            fetch(
+                PSGC_JSON_URL + "?t=" + Date.now()
+            ).then(response => {
+
                 if (!response.ok) {
-                    throw new Error("Unable to load psgc.json");
+                    throw new Error(
+                        "Unable to load psgc.json"
+                    );
                 }
+
                 return response.json();
+
             })
 
         ])
@@ -435,7 +452,9 @@
 
                 console.error(error);
 
-                document.getElementById("municipalityPanel").innerHTML =
+                document.getElementById(
+                    "municipalityPanel"
+                ).innerHTML =
                     '<div class="empty-message">Unable to load dashboard data. Check the Web App URL and psgc.json.</div>';
 
             });
@@ -601,34 +620,13 @@
         // Representatives to avoid double-counting.
         // ======================================================
 
-
         function getOtherParticipants() {
 
-            return getDesignationDetails().filter(person => {
-
-                const sector = normalizeText(person["SECTOR"]);
-
-                // Exclude all Local Government Unit participants
-                if (sector === "local government unit") {
-                    return false;
-                }
-
-                // Exclude Municipal Mayors
-                if (isMunicipalMayor(person)) {
-                    return false;
-                }
-
-                // Exclude Provincial Representatives
-                if (isProvincialRepresentative(person)) {
-                    return false;
-                }
-
-                return true;
-
-            });
+            return Array.isArray(dashboard.otherParticipants)
+                ? dashboard.otherParticipants
+                : [];
 
         }
-
 
 
         // ======================================================
@@ -687,10 +685,10 @@
                 provincialCount.toLocaleString();
 
             // Other Participants
-            const otherParticipantsCount = getOtherParticipants().length;
-
-            document.getElementById("otherParticipants").innerText =
-                otherParticipantsCount.toLocaleString();
+            const otherParticipantsCount = Number(
+                dashboard.otherParticipantsCount ??
+                getOtherParticipants().length
+            );
 
             document.getElementById("otherParticipants").innerText =
                 otherParticipantsCount.toLocaleString();
@@ -727,6 +725,75 @@
                 "Last Updated: " + (dashboard.lastUpdated || "Unavailable");
 
             renderRegions();
+
+        }
+
+        // ======================================================
+        // REFRESH DASHBOARD DATA
+        // ======================================================
+
+        async function refreshDashboardData() {
+
+            try {
+
+                document.getElementById(
+                    "refreshStatus"
+                ).innerHTML = "🔄 Checking for updates...";
+
+                const response = await fetch(
+                    DASHBOARD_JSON_URL +
+                    "?t=" + Date.now()
+                );
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Unable to refresh dashboard"
+                    );
+
+                }
+
+                const updatedDashboard =
+                    await response.json();
+
+                if (
+                    updatedDashboard.lastUpdated !==
+                    dashboard.lastUpdated
+                ) {
+
+                    dashboard = updatedDashboard;
+
+                    initialize();
+
+                    document.getElementById(
+                        "refreshStatus"
+                    ).innerHTML =
+                        "🟢 Updated: " +
+                        new Date().toLocaleTimeString();
+
+                    console.log(
+                        "Dashboard data refreshed."
+                    );
+
+                } else {
+
+                    document.getElementById(
+                        "refreshStatus"
+                    ).innerHTML =
+                        "🟢 Live • No changes";
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                document.getElementById(
+                    "refreshStatus"
+                ).innerHTML =
+                    "🔴 Refresh failed";
+
+            }
 
         }
 
@@ -1461,6 +1528,12 @@
             }
 
         });
+        // Check every minute for a newer dashboard.json
+
+        setInterval(
+            refreshDashboardData,
+            60 * 1000
+        );
 
     </script>
 
