@@ -1,799 +1,808 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>National Policy Dialogue Registration Tracker</title>
+    <title>National Policy Dialogue Registration Tracker</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-body {
-    margin: 0;
-    padding: 20px;
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: #f5f6fa;
-    color: #333;
-}
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f5f6fa;
+            color: #333;
+        }
 
-h1 {
-    color: #800000;
-    margin-bottom: 20px;
-}
+        h1 {
+            color: #800000;
+            margin-bottom: 20px;
+        }
 
-h2 {
-    color: #800000;
-    margin-top: 0;
-}
+        h2 {
+            color: #800000;
+            margin-top: 0;
+        }
 
-.summary {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 15px;
-    margin-bottom: 20px;
-}
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
 
-.card {
-    background: white;
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.12);
-}
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+        }
 
-.summary-card {
-    min-height: 115px;
-}
+        .summary-card {
+            min-height: 115px;
+        }
 
-.value {
-    font-size: 32px;
-    font-weight: bold;
-    color: #800000;
-    margin-top: 8px;
-}
+        .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #800000;
+            margin-top: 8px;
+        }
 
-.clickable {
-    cursor: pointer;
-    transition: transform .15s, box-shadow .15s;
-}
+        .clickable {
+            cursor: pointer;
+            transition: transform .15s, box-shadow .15s;
+        }
 
-.clickable:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,.18);
-}
+        .clickable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+        }
 
-.card-hint {
-    color: #777;
-    font-size: 12px;
-    margin-top: 5px;
-}
+        .card-hint {
+            color: #777;
+            font-size: 12px;
+            margin-top: 5px;
+        }
 
-.columns {
-    display: grid;
-    grid-template-columns: 1fr 1fr 2fr;
-    gap: 15px;
-}
+        .columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr;
+            gap: 15px;
+        }
 
-.panel {
-    background: white;
-    border-radius: 10px;
-    padding: 15px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.12);
-    height: 75vh;
-    overflow: auto;
-    min-width: 0;
-}
+        .panel {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+            height: 75vh;
+            overflow: auto;
+            min-width: 0;
+        }
 
-.region,
-.province {
-    padding: 12px;
-    margin-bottom: 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    background: #f0f0f0;
-    transition: background .15s;
-}
+        .region,
+        .province {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #f0f0f0;
+            transition: background .15s;
+        }
 
-.region:hover,
-.province:hover {
-    background: #e0dada;
-}
+        .region:hover,
+        .province:hover {
+            background: #e0dada;
+        }
 
-.region.active,
-.province.active {
-    background: #ead5d5;
-    border-left: 4px solid #800000;
-}
+        .region.active,
+        .province.active {
+            background: #ead5d5;
+            border-left: 4px solid #800000;
+        }
 
-.covered-row {
-    background: #edf7ef;
-}
+        .covered-row {
+            background: #edf7ef;
+        }
 
-.uncovered-row {
-    background: #fff0f0;
-}
+        .uncovered-row {
+            background: #fff0f0;
+        }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-}
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
 
-th {
-    background: #800000;
-    color: white;
-    padding: 10px;
-    text-align: left;
-    position: sticky;
-    top: 0;
-    z-index: 1;
-}
+        th {
+            background: #800000;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
 
-td {
-    padding: 9px;
-    border-bottom: 1px solid #ddd;
-    vertical-align: top;
-}
+        td {
+            padding: 9px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
 
-tr:hover {
-    background-color: #f5eeee;
-}
+        tr:hover {
+            background-color: #f5eeee;
+        }
 
-.designation-list {
-    line-height: 1.6;
-}
+        .designation-list {
+            line-height: 1.6;
+        }
 
-.section-card {
-    margin-bottom: 15px;
-}
+        .section-card {
+            margin-bottom: 15px;
+        }
 
-.section-card h3 {
-    color: #800000;
-    margin-top: 0;
-}
+        .section-card h3 {
+            color: #800000;
+            margin-top: 0;
+        }
 
-.empty-message {
-    color: #777;
-    padding: 12px;
-    background: #f7f7f7;
-    border-radius: 6px;
-}
+        .empty-message {
+            color: #777;
+            padding: 12px;
+            background: #f7f7f7;
+            border-radius: 6px;
+        }
 
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    inset: 0;
-    background: rgba(0,0,0,.55);
-    padding: 25px;
-    overflow-y: auto;
-}
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(0, 0, 0, .55);
+            padding: 25px;
+            overflow-y: auto;
+        }
 
-.modal-content {
-    background: white;
-    max-width: 850px;
-    margin: 30px auto;
-    padding: 22px;
-    border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0,0,0,.25);
-}
+        .modal-content {
+            background: white;
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .25);
+        }
 
-.modal-content.wide {
-    max-width: 1100px;
-}
+        .modal-content.wide {
+            max-width: 1100px;
+        }
 
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-}
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
 
-.modal-header h2 {
-    margin: 0;
-}
+        .modal-header h2 {
+            margin: 0;
+        }
 
-.close-button {
-    border: none;
-    background: #800000;
-    color: white;
-    border-radius: 5px;
-    padding: 8px 14px;
-    cursor: pointer;
-    font-size: 14px;
-    flex-shrink: 0;
-}
+        .close-button {
+            border: none;
+            background: #800000;
+            color: white;
+            border-radius: 5px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
 
-.mayor-list,
-.other-list {
-    margin-top: 15px;
-}
+        .mayor-list,
+        .other-list {
+            margin-top: 15px;
+        }
 
-.modal-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
+        .modal-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
 
-.modal-table-wrap table {
-    min-width: 600px;
-}
+        .modal-table-wrap table {
+            min-width: 600px;
+        }
 
-.other-table th {
-    position: static;
-}
+        .other-table th {
+            position: static;
+        }
 
-#lastUpdated {
-    color: #777;
-    font-size: 13px;
-    margin-top: -12px;
-    margin-bottom: 20px;
-}
+        #lastUpdated {
+            color: #777;
+            font-size: 13px;
+            margin-top: -12px;
+            margin-bottom: 20px;
+        }
 
-@media(max-width: 950px) {
-    .columns {
-        grid-template-columns: 1fr;
-    }
+        @media(max-width: 950px) {
+            .columns {
+                grid-template-columns: 1fr;
+            }
 
-    .panel {
-        height: auto;
-        max-height: 65vh;
-    }
-}
+            .panel {
+                height: auto;
+                max-height: 65vh;
+            }
+        }
 
-@media(max-width: 600px) {
-    body {
-        padding: 12px;
-    }
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
 
-    .summary {
-        grid-template-columns: repeat(2, 1fr);
-    }
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
 
-    .value {
-        font-size: 26px;
-    }
+            .value {
+                font-size: 26px;
+            }
 
-    .modal {
-        padding: 10px;
-    }
+            .modal {
+                padding: 10px;
+            }
 
-    .modal-content {
-        margin: 10px auto;
-        padding: 15px;
-    }
-}
-</style>
+            .modal-content {
+                margin: 10px auto;
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<h1>National Policy Dialogue Registration Tracker</h1>
+    <h1>National Policy Dialogue Registration Tracker</h1>
 
-<div id="lastUpdated">Last Updated: Loading...</div>
+    <div id="lastUpdated">Last Updated: Loading...</div>
 
-<!-- SUMMARY CARDS -->
+    <!-- SUMMARY CARDS -->
 
-<div class="summary">
+    <div class="summary">
 
-    <div class="card summary-card">
-        <div>Total Participants</div>
-        <div id="totalParticipants" class="value">0</div>
-    </div>
-
-    <div
-        class="card summary-card clickable"
-        role="button"
-        tabindex="0"
-        onclick="showMayors()"
-        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showMayors();}"
-    >
-        <div>Municipal Mayors</div>
-        <div id="mayors" class="value">0</div>
-        <div class="card-hint">Click to view mayor locations</div>
-    </div>
-
-    <div class="card summary-card">
-        <div>Provincial Representatives</div>
-        <div id="provincialRepresentatives" class="value">0</div>
-    </div>
-
-    <div
-        class="card summary-card clickable"
-        role="button"
-        tabindex="0"
-        onclick="showOtherParticipants()"
-        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showOtherParticipants();}"
-    >
-        <div>Other Participants</div>
-        <div id="otherParticipants" class="value">0</div>
-        <div class="card-hint">Click to view participant list</div>
-    </div>
-
-    <div class="card summary-card">
-        <div>Covered LGUs</div>
-        <div id="coveredLGUs" class="value">0</div>
-    </div>
-
-    <div class="card summary-card">
-        <div>LGUs Without Registration</div>
-        <div id="uncoveredLGUs" class="value">0</div>
-    </div>
-
-    <div class="card summary-card">
-        <div>Coverage Percentage</div>
-        <div id="coveragePercent" class="value">0%</div>
-    </div>
-
-</div>
-
-
-<!-- MAYOR LOCATIONS MODAL -->
-
-<div id="mayorModal" class="modal"
-     onclick="if(event.target===this)closeMayors()">
-
-    <div class="modal-content">
-
-        <div class="modal-header">
-            <h2>Registered Municipal Mayors</h2>
-            <button class="close-button" onclick="closeMayors()">Close</button>
+        <div class="card summary-card">
+            <div>Total Participants</div>
+            <div id="totalParticipants" class="value">0</div>
         </div>
 
-        <p id="mayorTotal" style="color:#555;"></p>
-
-        <div id="mayorList" class="mayor-list"></div>
-
-    </div>
-
-</div>
-
-
-<!-- OTHER PARTICIPANTS MODAL -->
-
-<div id="otherModal" class="modal"
-     onclick="if(event.target===this)closeOtherParticipants()">
-
-    <div class="modal-content wide">
-
-        <div class="modal-header">
-            <h2>Other Participants</h2>
-            <button class="close-button" onclick="closeOtherParticipants()">Close</button>
+        <div class="card summary-card clickable" role="button" tabindex="0" onclick="showMayors()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showMayors();}">
+            <div>Municipal Mayors</div>
+            <div id="mayors" class="value">0</div>
+            <div class="card-hint">Click to view mayor locations</div>
         </div>
 
-        <p id="otherTotal" style="color:#555;"></p>
+        <div class="card summary-card">
+            <div>Provincial Representatives</div>
+            <div id="provincialRepresentatives" class="value">0</div>
+        </div>
 
-        <div id="otherList" class="other-list"></div>
+        <div class="card summary-card clickable" role="button" tabindex="0" onclick="showOtherParticipants()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showOtherParticipants();}">
+            <div>Other Participants</div>
+            <div id="otherParticipants" class="value">0</div>
+            <div class="card-hint">Click to view participant list</div>
+        </div>
+
+        <div class="card summary-card">
+            <div>Covered LGUs</div>
+            <div id="coveredLGUs" class="value">0</div>
+        </div>
+
+        <div class="card summary-card">
+            <div>LGUs Without Registration</div>
+            <div id="uncoveredLGUs" class="value">0</div>
+        </div>
+
+        <div class="card summary-card">
+            <div>Coverage Percentage</div>
+            <div id="coveragePercent" class="value">0%</div>
+        </div>
 
     </div>
 
-</div>
 
+    <!-- MAYOR LOCATIONS MODAL -->
 
-<!-- REGION / PROVINCE / MUNICIPALITY -->
+    <div id="mayorModal" class="modal" onclick="if(event.target===this)closeMayors()">
 
-<div class="columns">
+        <div class="modal-content">
 
-    <div class="panel">
-        <h2>Regions</h2>
-        <div id="regionPanel"></div>
+            <div class="modal-header">
+                <h2>Registered Municipal Mayors</h2>
+                <button class="close-button" onclick="closeMayors()">Close</button>
+            </div>
+
+            <p id="mayorTotal" style="color:#555;"></p>
+
+            <div id="mayorList" class="mayor-list"></div>
+
+        </div>
+
     </div>
 
-    <div class="panel">
-        <h2 id="provinceTitle">Provinces</h2>
-        <div id="provincePanel">
-            <div class="empty-message">
-                Select a region to view its provinces or LGUs.
+
+    <!-- OTHER PARTICIPANTS MODAL -->
+
+    <div id="otherModal" class="modal" onclick="if(event.target===this)closeOtherParticipants()">
+
+        <div class="modal-content wide">
+
+            <div class="modal-header">
+                <h2>Other Participants</h2>
+                <button class="close-button" onclick="closeOtherParticipants()">Close</button>
+            </div>
+
+            <p id="otherTotal" style="color:#555;"></p>
+
+            <div id="otherList" class="other-list"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REGION / PROVINCE / MUNICIPALITY -->
+
+    <div class="columns">
+
+        <div class="panel">
+            <h2>Regions</h2>
+            <div id="regionPanel"></div>
+        </div>
+
+        <div class="panel">
+            <h2 id="provinceTitle">Provinces</h2>
+            <div id="provincePanel">
+                <div class="empty-message">
+                    Select a region to view its provinces or LGUs.
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="panel">
-        <h2 id="municipalityTitle">Municipalities</h2>
-        <div id="municipalityPanel">
-            <div class="empty-message">
-                Select a province or NCR entry to view its cities and municipalities.
+        <div class="panel">
+            <h2 id="municipalityTitle">Municipalities</h2>
+            <div id="municipalityPanel">
+                <div class="empty-message">
+                    Select a province or NCR entry to view its cities and municipalities.
+                </div>
             </div>
         </div>
+
     </div>
 
-</div>
+
+    <script>
+
+        let dashboard;
+        let psgc;
+
+        let selectedRegion = null;
+        let selectedProvince = null;
 
 
-<script>
+        // ======================================================
+        // LOAD JSON FILES
+        // ======================================================
 
-let dashboard;
-let psgc;
+        const DASHBOARD_JSON_URL = "https://script.google.com/macros/s/AKfycbwrlOkKozLF8oBF57_HTwenkbeB7hjbqSdwfexGA_i-_hBLqx6k7yZivyaqtstlwQEiZw/exec";
+        const PSGC_JSON_URL = "psgc.json";
 
-let selectedRegion = null;
-let selectedProvince = null;
+        Promise.all([
+
+            fetch(DASHBOARD_JSON_URL).then(response => {
+                if (!response.ok) {
+                    throw new Error("Unable to load dashboard.json from Web App");
+                }
+                return response.json();
+            }),
+
+            fetch(PSGC_JSON_URL).then(response => {
+                if (!response.ok) {
+                    throw new Error("Unable to load psgc.json");
+                }
+                return response.json();
+            })
+
+        ])
+            .then(([d, p]) => {
+
+                dashboard = d;
+                psgc = p;
+
+                initialize();
+
+            })
+            .catch(error => {
+
+                console.error(error);
+
+                document.getElementById("municipalityPanel").innerHTML =
+                    '<div class="empty-message">Unable to load dashboard data. Check the Web App URL and psgc.json.</div>';
+
+            });
 
 
-// ======================================================
-// LOAD JSON FILES
-// ======================================================
+        // ======================================================
+        // HELPER FUNCTIONS
+        // ======================================================
 
-const DASHBOARD_JSON_URL = "https://script.google.com/macros/s/AKfycbwrlOkKozLF8oBF57_HTwenkbeB7hjbqSdwfexGA_i-_hBLqx6k7yZivyaqtstlwQEiZw/exec";
-const PSGC_JSON_URL = "psgc.json";
+        function escapeHTML(value) {
 
-Promise.all([
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
 
-    fetch(DASHBOARD_JSON_URL).then(response => {
-        if (!response.ok) {
-            throw new Error("Unable to load dashboard.json from Web App");
         }
-        return response.json();
-    }),
 
-    fetch(PSGC_JSON_URL).then(response => {
-        if (!response.ok) {
-            throw new Error("Unable to load psgc.json");
+
+        function normalizeText(value) {
+
+            return String(value ?? "")
+                .normalize("NFKC")
+                .replace(/\u00A0/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+                .toLowerCase();
+
         }
-        return response.json();
-    })
 
-])
-.then(([d, p]) => {
 
-    dashboard = d;
-    psgc = p;
+        function isNCR(region) {
 
-    initialize();
+            return normalizeText(region).includes("national capital region");
 
-})
-.catch(error => {
+        }
 
-    console.error(error);
 
-    document.getElementById("municipalityPanel").innerHTML =
-        '<div class="empty-message">Unable to load dashboard data. Check the Web App URL and psgc.json.</div>';
+        function getDesignationDetails() {
 
-});
+            return Array.isArray(dashboard.designationDetails)
+                ? dashboard.designationDetails
+                : [];
 
+        }
 
-// ======================================================
-// HELPER FUNCTIONS
-// ======================================================
 
-function escapeHTML(value) {
+        // ======================================================
+        // MUNICIPALITY PARTICIPANT COUNT
+        // Province + Municipality
+        // NCR: Region + Municipality
+        // ======================================================
 
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
+        function getMunicipalityCount(name, province, region) {
 
-}
+            const groupKey = province && String(province).trim() !== ""
+                ? province
+                : region;
 
+            const item = (dashboard.municipality || []).find(x =>
 
-function normalizeText(value) {
+                normalizeText(x.name) === normalizeText(name) &&
 
-    return String(value ?? "")
-        .normalize("NFKC")
-        .replace(/\u00A0/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toLowerCase();
+                normalizeText(x.province) === normalizeText(groupKey)
 
-}
+            );
 
+            return item ? Number(item.count) : 0;
 
-function isNCR(region) {
+        }
 
-    return normalizeText(region).includes("national capital region");
 
-}
+        // ======================================================
+        // PROVINCE PARTICIPANTS
+        // ======================================================
 
+        function getProvinceParticipants(province) {
 
-function getDesignationDetails() {
+            const item = (dashboard.provinceParticipants || []).find(
+                x => normalizeText(x.province) === normalizeText(province)
+            );
 
-    return Array.isArray(dashboard.designationDetails)
-        ? dashboard.designationDetails
-        : [];
+            return item ? Number(item.count) : 0;
 
-}
+        }
 
 
-// ======================================================
-// MUNICIPALITY PARTICIPANT COUNT
-// Province + Municipality
-// NCR: Region + Municipality
-// ======================================================
+        // ======================================================
+        // TOTAL PROVINCIAL REPRESENTATIVES
+        // ======================================================
 
-function getMunicipalityCount(name, province, region) {
+        function getTotalProvincialRepresentatives() {
 
-    const groupKey = province && String(province).trim() !== ""
-        ? province
-        : region;
+            return (dashboard.provinceParticipants || [])
+                .reduce((total, item) => {
+                    return total + Number(item.count || 0);
+                }, 0);
 
-    const item = (dashboard.municipality || []).find(x =>
+        }
 
-        normalizeText(x.name) === normalizeText(name) &&
 
-        normalizeText(x.province) === normalizeText(groupKey)
+        // ======================================================
+        // IDENTIFY MUNICIPAL MAYORS
+        // ======================================================
 
-    );
+        function getDesignation(person) {
 
-    return item ? Number(item.count) : 0;
+            return String(
+                person["DESIGNATION / POSITION"] ?? ""
+            ).trim();
 
-}
+        }
 
 
-// ======================================================
-// PROVINCE PARTICIPANTS
-// ======================================================
+        function isMunicipalMayor(person) {
 
-function getProvinceParticipants(province) {
+            const position = normalizeText(
+                getDesignation(person)
+            ).toUpperCase();
 
-    const item = (dashboard.provinceParticipants || []).find(
-        x => normalizeText(x.province) === normalizeText(province)
-    );
+            if (
+                position.includes("VICE MAYOR") ||
+                position.includes("VICE-MAYOR")
+            ) {
+                return false;
+            }
 
-    return item ? Number(item.count) : 0;
+            return (
+                position.includes("MAYOR") ||
+                position.includes("LOCAL CHIEF EXECUTIVE")
+            );
 
-}
+        }
 
 
-// ======================================================
-// TOTAL PROVINCIAL REPRESENTATIVES
-// ======================================================
+        // ======================================================
+        // IDENTIFY PROVINCIAL-LEVEL PARTICIPANTS
+        // Uses the same location rule as the existing
+        // Provincial Participant Designations list.
+        // ======================================================
 
-function getTotalProvincialRepresentatives() {
+        function isProvincialRepresentative(person) {
 
-    return (dashboard.provinceParticipants || [])
-        .reduce((total, item) => {
-            return total + Number(item.count || 0);
-        }, 0);
+            const province = String(
+                person["Official Province"] || ""
+            ).trim();
 
-}
+            const municipality = String(
+                person["Official Municipality"] || ""
+            ).trim();
 
+            return province !== "" && municipality === "";
 
-// ======================================================
-// IDENTIFY MUNICIPAL MAYORS
-// ======================================================
+        }
 
-function getDesignation(person) {
 
-    return String(
-        person["DESIGNATION / POSITION"] ?? ""
-    ).trim();
+        // ======================================================
+        // OTHER PARTICIPANTS
+        // Excludes Municipal Mayors and Provincial
+        // Representatives to avoid double-counting.
+        // ======================================================
 
-}
 
+        function getOtherParticipants() {
 
-function isMunicipalMayor(person) {
+            return getDesignationDetails().filter(person => {
 
-    const position = normalizeText(
-        getDesignation(person)
-    ).toUpperCase();
+                const sector = normalizeText(person["SECTOR"]);
 
-    if (
-        position.includes("VICE MAYOR") ||
-        position.includes("VICE-MAYOR")
-    ) {
-        return false;
-    }
+                // Exclude all Local Government Unit participants
+                if (sector === "local government unit") {
+                    return false;
+                }
 
-    return (
-        position.includes("MAYOR") ||
-        position.includes("LOCAL CHIEF EXECUTIVE")
-    );
+                // Exclude Municipal Mayors
+                if (isMunicipalMayor(person)) {
+                    return false;
+                }
 
-}
+                // Exclude Provincial Representatives
+                if (isProvincialRepresentative(person)) {
+                    return false;
+                }
 
-
-// ======================================================
-// IDENTIFY PROVINCIAL-LEVEL PARTICIPANTS
-// Uses the same location rule as the existing
-// Provincial Participant Designations list.
-// ======================================================
-
-function isProvincialRepresentative(person) {
-
-    const province = String(
-        person["Official Province"] || ""
-    ).trim();
-
-    const municipality = String(
-        person["Official Municipality"] || ""
-    ).trim();
-
-    return province !== "" && municipality === "";
-
-}
-
-
-// ======================================================
-// OTHER PARTICIPANTS
-// Excludes Municipal Mayors and Provincial
-// Representatives to avoid double-counting.
-// ======================================================
-
-function getOtherParticipants() {
-
-    return Array.isArray(dashboard.otherParticipants)
-        ? dashboard.otherParticipants
-        : [];
-
-}
-
-
-// ======================================================
-// GET ALL LGUs FROM PSGC
-// ======================================================
-
-function getAllLGUs() {
-
-    const results = [];
-
-    for (const region in psgc) {
-
-        for (const province in psgc[region]) {
-
-            (psgc[region][province] || []).forEach(lgu => {
-
-                results.push({
-                    name: lgu.name,
-                    type: lgu.type || "",
-                    province: province || "",
-                    region: region
-                });
+                return true;
 
             });
 
         }
 
-    }
-
-    return results;
-
-}
 
 
-// ======================================================
-// INITIALIZE DASHBOARD
-// ======================================================
+        // ======================================================
+        // GET ALL LGUs FROM PSGC
+        // ======================================================
 
-function initialize() {
+        function getAllLGUs() {
 
-    document.getElementById("totalParticipants").innerText =
-        Number(dashboard.totalParticipants || 0).toLocaleString();
+            const results = [];
 
-    // Municipal Mayors
-    const mayors = getDesignationDetails().filter(
-        isMunicipalMayor
-    );
+            for (const region in psgc) {
 
-    document.getElementById("mayors").innerText =
-        mayors.length.toLocaleString();
+                for (const province in psgc[region]) {
 
-    // Provincial Representatives
-    const provincialCount = getTotalProvincialRepresentatives();
+                    (psgc[region][province] || []).forEach(lgu => {
 
-    document.getElementById("provincialRepresentatives").innerText =
-        provincialCount.toLocaleString();
+                        results.push({
+                            name: lgu.name,
+                            type: lgu.type || "",
+                            province: province || "",
+                            region: region
+                        });
 
-    // Other Participants
-    const otherParticipantsCount = Number(
-        dashboard.otherParticipantsCount ??
-        getOtherParticipants().length
-    );
+                    });
 
-    document.getElementById("otherParticipants").innerText =
-        otherParticipantsCount.toLocaleString();
+                }
 
-    // LGU Coverage
-    const allLGUs = getAllLGUs();
+            }
 
-    const total = allLGUs.length;
+            return results;
 
-    const covered = allLGUs.filter(
-        lgu => getMunicipalityCount(
-            lgu.name,
-            lgu.province,
-            lgu.region
-        ) > 0
-    ).length;
-
-    const uncovered = total - covered;
-
-    document.getElementById("coveredLGUs").innerText =
-        covered.toLocaleString();
-
-    document.getElementById("uncoveredLGUs").innerText =
-        uncovered.toLocaleString();
-
-    document.getElementById("coveragePercent").innerText =
-        (
-            total > 0
-            ? covered / total * 100
-            : 0
-        ).toFixed(1) + "%";
-
-    document.getElementById("lastUpdated").innerText =
-        "Last Updated: " + (dashboard.lastUpdated || "Unavailable");
-
-    renderRegions();
-
-}
+        }
 
 
-// ======================================================
-// SHOW AGGREGATED MAYOR LOCATIONS
-// NO INDIVIDUAL NAMES DISPLAYED
-// ======================================================
+        // ======================================================
+        // INITIALIZE DASHBOARD
+        // ======================================================
 
-function showMayors() {
+        function initialize() {
 
-    const mayorList = document.getElementById("mayorList");
+            document.getElementById("totalParticipants").innerText =
+                Number(dashboard.totalParticipants || 0).toLocaleString();
 
-    const mayors = getDesignationDetails()
-        .filter(isMunicipalMayor);
+            // Municipal Mayors
+            const mayors = getDesignationDetails().filter(
+                isMunicipalMayor
+            );
 
-    const grouped = {};
+            document.getElementById("mayors").innerText =
+                mayors.length.toLocaleString();
 
-    mayors.forEach(person => {
+            // Provincial Representatives
+            const provincialCount = getTotalProvincialRepresentatives();
 
-        const municipality =
-            String(person["Official Municipality"] || "").trim()
-            || "Not specified";
+            document.getElementById("provincialRepresentatives").innerText =
+                provincialCount.toLocaleString();
 
-        const province =
-            String(person["Official Province"] || "").trim();
+            // Other Participants
+            const otherParticipantsCount = getOtherParticipants().length;
 
-        const region =
-            String(person["Official Region"] || "").trim();
+            document.getElementById("otherParticipants").innerText =
+                otherParticipantsCount.toLocaleString();
 
-        const location = province || region || "Not specified";
+            document.getElementById("otherParticipants").innerText =
+                otherParticipantsCount.toLocaleString();
 
-        const key = normalizeText(location) + "|" +
+            // LGU Coverage
+            const allLGUs = getAllLGUs();
+
+            const total = allLGUs.length;
+
+            const covered = allLGUs.filter(
+                lgu => getMunicipalityCount(
+                    lgu.name,
+                    lgu.province,
+                    lgu.region
+                ) > 0
+            ).length;
+
+            const uncovered = total - covered;
+
+            document.getElementById("coveredLGUs").innerText =
+                covered.toLocaleString();
+
+            document.getElementById("uncoveredLGUs").innerText =
+                uncovered.toLocaleString();
+
+            document.getElementById("coveragePercent").innerText =
+                (
+                    total > 0
+                        ? covered / total * 100
+                        : 0
+                ).toFixed(1) + "%";
+
+            document.getElementById("lastUpdated").innerText =
+                "Last Updated: " + (dashboard.lastUpdated || "Unavailable");
+
+            renderRegions();
+
+        }
+
+
+        // ======================================================
+        // SHOW AGGREGATED MAYOR LOCATIONS
+        // NO INDIVIDUAL NAMES DISPLAYED
+        // ======================================================
+
+        function showMayors() {
+
+            const mayorList = document.getElementById("mayorList");
+
+            const mayors = getDesignationDetails()
+                .filter(isMunicipalMayor);
+
+            const grouped = {};
+
+            mayors.forEach(person => {
+
+                const municipality =
+                    String(person["Official Municipality"] || "").trim()
+                    || "Not specified";
+
+                const province =
+                    String(person["Official Province"] || "").trim();
+
+                const region =
+                    String(person["Official Region"] || "").trim();
+
+                const location = province || region || "Not specified";
+
+                const key = normalizeText(location) + "|" +
                     normalizeText(municipality);
 
-        if (!grouped[key]) {
+                if (!grouped[key]) {
 
-            grouped[key] = {
-                location: location,
-                municipality: municipality,
-                count: 0
-            };
+                    grouped[key] = {
+                        location: location,
+                        municipality: municipality,
+                        count: 0
+                    };
 
-        }
+                }
 
-        grouped[key].count++;
+                grouped[key].count++;
 
-    });
+            });
 
-    const locations = Object.values(grouped).sort((a, b) => {
+            const locations = Object.values(grouped).sort((a, b) => {
 
-        const locationCompare =
-            a.location.localeCompare(b.location);
+                const locationCompare =
+                    a.location.localeCompare(b.location);
 
-        if (locationCompare !== 0) {
-            return locationCompare;
-        }
+                if (locationCompare !== 0) {
+                    return locationCompare;
+                }
 
-        return a.municipality.localeCompare(b.municipality);
+                return a.municipality.localeCompare(b.municipality);
 
-    });
+            });
 
-    mayorList.innerHTML = "";
+            mayorList.innerHTML = "";
 
-    document.getElementById("mayorTotal").innerText =
-        "Total registered Municipal Mayors: " +
-        mayors.length.toLocaleString();
+            document.getElementById("mayorTotal").innerText =
+                "Total registered Municipal Mayors: " +
+                mayors.length.toLocaleString();
 
-    if (locations.length === 0) {
+            if (locations.length === 0) {
 
-        mayorList.innerHTML =
-            '<div class="empty-message">No registered Municipal Mayors found.</div>';
+                mayorList.innerHTML =
+                    '<div class="empty-message">No registered Municipal Mayors found.</div>';
 
-    } else {
+            } else {
 
-        let html = `
+                let html = `
             <div class="modal-table-wrap">
             <table>
                 <thead>
@@ -806,9 +815,9 @@ function showMayors() {
                 <tbody>
         `;
 
-        locations.forEach(location => {
+                locations.forEach(location => {
 
-            html += `
+                    html += `
                 <tr>
                     <td>${escapeHTML(location.location)}</td>
                     <td>${escapeHTML(location.municipality)}</td>
@@ -816,75 +825,75 @@ function showMayors() {
                 </tr>
             `;
 
-        });
+                });
 
-        html += `
+                html += `
                 </tbody>
             </table>
             </div>
         `;
 
-        mayorList.innerHTML = html;
+                mayorList.innerHTML = html;
 
-    }
-
-    document.getElementById("mayorModal").style.display = "block";
-
-}
-
-
-function closeMayors() {
-
-    document.getElementById("mayorModal").style.display = "none";
-
-}
-
-
-// ======================================================
-// SHOW OTHER PARTICIPANTS
-// NO INDIVIDUAL NAMES OR CONTACT DETAILS
-// ======================================================
-
-// ======================================================
-// SHOW OTHER PARTICIPANTS
-// NO INDIVIDUAL NAMES OR CONTACT DETAILS
-// ======================================================
-
-function showOtherParticipants() {
-
-    const otherList = document.getElementById("otherList");
-
-    const participants = getOtherParticipants();
-
-    document.getElementById("otherTotal").innerText =
-        "Total other participants: " +
-        participants.length.toLocaleString();
-
-    if (participants.length === 0) {
-
-        otherList.innerHTML =
-            '<div class="empty-message">No other participants found.</div>';
-
-    } else {
-
-        const sortedParticipants = [...participants].sort((a, b) => {
-
-            const typeCompare =
-                String(a["Type of Participation"] || "").localeCompare(
-                    String(b["Type of Participation"] || "")
-                );
-
-            if (typeCompare !== 0) {
-                return typeCompare;
             }
 
-            return String(a["AGENCY / OFFICE / LGU"] || "").localeCompare(
-                String(b["AGENCY / OFFICE / LGU"] || "")
-            );
+            document.getElementById("mayorModal").style.display = "block";
 
-        });
+        }
 
-        let html = `
+
+        function closeMayors() {
+
+            document.getElementById("mayorModal").style.display = "none";
+
+        }
+
+
+        // ======================================================
+        // SHOW OTHER PARTICIPANTS
+        // NO INDIVIDUAL NAMES OR CONTACT DETAILS
+        // ======================================================
+
+        // ======================================================
+        // SHOW OTHER PARTICIPANTS
+        // NO INDIVIDUAL NAMES OR CONTACT DETAILS
+        // ======================================================
+
+        function showOtherParticipants() {
+
+            const otherList = document.getElementById("otherList");
+
+            const participants = getOtherParticipants();
+
+            document.getElementById("otherTotal").innerText =
+                "Total other participants: " +
+                participants.length.toLocaleString();
+
+            if (participants.length === 0) {
+
+                otherList.innerHTML =
+                    '<div class="empty-message">No other participants found.</div>';
+
+            } else {
+
+                const sortedParticipants = [...participants].sort((a, b) => {
+
+                    const typeCompare =
+                        String(a["Type of Participation"] || "").localeCompare(
+                            String(b["Type of Participation"] || "")
+                        );
+
+                    if (typeCompare !== 0) {
+                        return typeCompare;
+                    }
+
+                    return String(a["AGENCY / OFFICE / LGU"] || "").localeCompare(
+                        String(b["AGENCY / OFFICE / LGU"] || "")
+                    );
+
+                });
+
+                let html = `
             <div class="modal-table-wrap">
             <table class="other-table">
                 <thead>
@@ -897,9 +906,9 @@ function showOtherParticipants() {
                 <tbody>
         `;
 
-        sortedParticipants.forEach(person => {
+                sortedParticipants.forEach(person => {
 
-            html += `
+                    html += `
                 <tr>
                     <td>${escapeHTML(person["AGENCY / OFFICE / LGU"] || "-")}</td>
                     <td>${escapeHTML(person["DESIGNATION / POSITION"] || "-")}</td>
@@ -907,75 +916,75 @@ function showOtherParticipants() {
                 </tr>
             `;
 
-        });
+                });
 
-        html += `
+                html += `
                 </tbody>
             </table>
             </div>
         `;
 
-        otherList.innerHTML = html;
+                otherList.innerHTML = html;
 
-    }
-
-    document.getElementById("otherModal").style.display = "block";
-
-}
-
-function closeOtherParticipants() {
-    const modal = document.getElementById("otherModal");
-
-    if (modal) {
-        modal.style.display = "none";
-    }
-}
-
-// ======================================================
-// REGION PANEL
-// ======================================================
-
-function renderRegions() {
-
-    const panel = document.getElementById("regionPanel");
-
-    panel.innerHTML = "";
-
-    for (const region in psgc) {
-
-        let total = 0;
-        let covered = 0;
-        let regionalParticipants = 0;
-
-        for (const province in psgc[region]) {
-
-            if (province.trim() !== "") {
-                regionalParticipants += getProvinceParticipants(province);
             }
 
-            (psgc[region][province] || []).forEach(lgu => {
-
-                total++;
-
-                if (
-                    getMunicipalityCount(
-                        lgu.name,
-                        province,
-                        region
-                    ) > 0
-                ) {
-                    covered++;
-                }
-
-            });
+            document.getElementById("otherModal").style.display = "block";
 
         }
 
-        const div = document.createElement("div");
+        function closeOtherParticipants() {
+            const modal = document.getElementById("otherModal");
 
-        div.className = "region";
+            if (modal) {
+                modal.style.display = "none";
+            }
+        }
 
-        div.innerHTML = `
+        // ======================================================
+        // REGION PANEL
+        // ======================================================
+
+        function renderRegions() {
+
+            const panel = document.getElementById("regionPanel");
+
+            panel.innerHTML = "";
+
+            for (const region in psgc) {
+
+                let total = 0;
+                let covered = 0;
+                let regionalParticipants = 0;
+
+                for (const province in psgc[region]) {
+
+                    if (province.trim() !== "") {
+                        regionalParticipants += getProvinceParticipants(province);
+                    }
+
+                    (psgc[region][province] || []).forEach(lgu => {
+
+                        total++;
+
+                        if (
+                            getMunicipalityCount(
+                                lgu.name,
+                                province,
+                                region
+                            ) > 0
+                        ) {
+                            covered++;
+                        }
+
+                    });
+
+                }
+
+                const div = document.createElement("div");
+
+                div.className = "region";
+
+                div.innerHTML = `
             <b>${escapeHTML(region)}</b>
             <br>
             Provincial Representatives:
@@ -984,64 +993,64 @@ function renderRegions() {
             Coverage: ${covered}/${total}
         `;
 
-        div.onclick = () => {
+                div.onclick = () => {
 
-            selectedRegion = region;
-            selectedProvince = null;
+                    selectedRegion = region;
+                    selectedProvince = null;
 
-            document.querySelectorAll(".region").forEach(
-                element => element.classList.remove("active")
-            );
+                    document.querySelectorAll(".region").forEach(
+                        element => element.classList.remove("active")
+                    );
 
-            div.classList.add("active");
+                    div.classList.add("active");
 
-            if (isNCR(region)) {
-                renderNCRPanel(region);
-            } else {
-                renderProvinces(region);
+                    if (isNCR(region)) {
+                        renderNCRPanel(region);
+                    } else {
+                        renderProvinces(region);
+                    }
+
+                };
+
+                panel.appendChild(div);
+
             }
 
-        };
-
-        panel.appendChild(div);
-
-    }
-
-}
+        }
 
 
-// ======================================================
-// NCR PANEL
-// NCR HAS NO PROVINCES
-// SHOW ONE CLICKABLE NCR ENTRY
-// ======================================================
+        // ======================================================
+        // NCR PANEL
+        // NCR HAS NO PROVINCES
+        // SHOW ONE CLICKABLE NCR ENTRY
+        // ======================================================
 
-function renderNCRPanel(region) {
+        function renderNCRPanel(region) {
 
-    const panel = document.getElementById("provincePanel");
+            const panel = document.getElementById("provincePanel");
 
-    document.getElementById("provinceTitle").innerText = "Region";
-    document.getElementById("municipalityTitle").innerText = "Cities / Municipalities";
+            document.getElementById("provinceTitle").innerText = "Region";
+            document.getElementById("municipalityTitle").innerText = "Cities / Municipalities";
 
-    panel.innerHTML = "";
+            panel.innerHTML = "";
 
-    const lgus = getAllLGUs().filter(
-        lgu => normalizeText(lgu.region) === normalizeText(region)
-    );
+            const lgus = getAllLGUs().filter(
+                lgu => normalizeText(lgu.region) === normalizeText(region)
+            );
 
-    const covered = lgus.filter(lgu =>
-        getMunicipalityCount(
-            lgu.name,
-            lgu.province,
-            lgu.region
-        ) > 0
-    ).length;
+            const covered = lgus.filter(lgu =>
+                getMunicipalityCount(
+                    lgu.name,
+                    lgu.province,
+                    lgu.region
+                ) > 0
+            ).length;
 
-    const div = document.createElement("div");
+            const div = document.createElement("div");
 
-    div.className = "province";
+            div.className = "province";
 
-    div.innerHTML = `
+            div.innerHTML = `
         <b>${escapeHTML(region)}</b>
         <br>
         ${lgus.length} Cities / Municipalities
@@ -1053,81 +1062,81 @@ function renderNCRPanel(region) {
         </span>
     `;
 
-    div.onclick = () => {
+            div.onclick = () => {
 
-        panel.querySelectorAll(".province").forEach(
-            element => element.classList.remove("active")
-        );
+                panel.querySelectorAll(".province").forEach(
+                    element => element.classList.remove("active")
+                );
 
-        div.classList.add("active");
+                div.classList.add("active");
 
-        renderNCRMunicipalities(region);
+                renderNCRMunicipalities(region);
 
-    };
+            };
 
-    panel.appendChild(div);
+            panel.appendChild(div);
 
-    document.getElementById("municipalityPanel").innerHTML = `
+            document.getElementById("municipalityPanel").innerHTML = `
         <div class="empty-message">
             Click National Capital Region (NCR) to view its cities and municipality.
         </div>
     `;
 
-}
+        }
 
 
-// ======================================================
-// REGULAR PROVINCE PANEL
-// ======================================================
+        // ======================================================
+        // REGULAR PROVINCE PANEL
+        // ======================================================
 
-function renderProvinces(region) {
+        function renderProvinces(region) {
 
-    document.getElementById("provinceTitle").innerText = "Provinces";
-    document.getElementById("municipalityTitle").innerText = "Municipalities";
+            document.getElementById("provinceTitle").innerText = "Provinces";
+            document.getElementById("municipalityTitle").innerText = "Municipalities";
 
-    const panel = document.getElementById("provincePanel");
+            const panel = document.getElementById("provincePanel");
 
-    panel.innerHTML = "";
+            panel.innerHTML = "";
 
-    document.getElementById("municipalityPanel").innerHTML = `
+            document.getElementById("municipalityPanel").innerHTML = `
         <div class="empty-message">
             Select a province to view its municipalities.
         </div>
     `;
 
-    for (const province in psgc[region]) {
+            for (const province in psgc[region]) {
 
-        if (!province.trim()) continue;
+                if (!province.trim()) continue;
 
-        const provinceLGUs = psgc[region][province] || [];
+                const provinceLGUs = psgc[region][province] || [];
 
-        let total = 0;
-        let covered = 0;
+                let total = 0;
+                let covered = 0;
 
-        provinceLGUs.forEach(lgu => {
+                provinceLGUs.forEach(lgu => {
 
-            total++;
+                    total++;
 
-            if (
-                getMunicipalityCount(
-                    lgu.name,
-                    province,
-                    region
-                ) > 0
-            ) {
-                covered++;
-            }
+                    if (
+                        getMunicipalityCount(
+                            lgu.name,
+                            province,
+                            region
+                        ) > 0
+                    ) {
+                        covered++;
+                    }
 
-        });
+                });
 
-        const provinceParticipants =
-            getProvinceParticipants(province);
+                const provinceParticipants =
+                    getProvinceParticipants(province);
 
-        const div = document.createElement("div");
+                const div = document.createElement("div");
 
-        div.className = "province";
+                div.className = "province";
 
-        div.innerHTML = `
+                div.innerHTML = `
             <b>${escapeHTML(province)}</b>
             <br>
             Provincial Representatives:
@@ -1136,71 +1145,71 @@ function renderProvinces(region) {
             Coverage: ${covered}/${total}
         `;
 
-        div.onclick = () => {
+                div.onclick = () => {
 
-            selectedProvince = province;
+                    selectedProvince = province;
 
-            panel.querySelectorAll(".province").forEach(
-                element => element.classList.remove("active")
+                    panel.querySelectorAll(".province").forEach(
+                        element => element.classList.remove("active")
+                    );
+
+                    div.classList.add("active");
+
+                    renderMunicipalities(
+                        province,
+                        provinceLGUs,
+                        region
+                    );
+
+                };
+
+                panel.appendChild(div);
+
+            }
+
+        }
+
+
+        // ======================================================
+        // REGULAR MUNICIPALITY PANEL
+        // ======================================================
+
+        function renderMunicipalities(province, lgus, region) {
+
+            document.getElementById("municipalityTitle").innerText =
+                "Municipalities";
+
+            const municipalityPanel =
+                document.getElementById("municipalityPanel");
+
+            const sortedLGUs = [...lgus].sort(
+                (a, b) => a.name.localeCompare(b.name)
             );
 
-            div.classList.add("active");
+            const covered = sortedLGUs.filter(lgu =>
+                getMunicipalityCount(
+                    lgu.name,
+                    province,
+                    region
+                ) > 0
+            ).length;
 
-            renderMunicipalities(
-                province,
-                provinceLGUs,
-                region
+            const provincialParticipants = getDesignationDetails().filter(person =>
+                normalizeText(person["Official Province"]) === normalizeText(province) &&
+                !String(person["Official Municipality"] || "").trim()
             );
 
-        };
+            const provincialDesignations = [
+                ...new Set(
+                    provincialParticipants
+                        .map(person => String(person["DESIGNATION / POSITION"] || "").trim())
+                        .filter(Boolean)
+                )
+            ].sort();
 
-        panel.appendChild(div);
+            const provinceParticipants = getProvinceParticipants(province);
 
-    }
-
-}
-
-
-// ======================================================
-// REGULAR MUNICIPALITY PANEL
-// ======================================================
-
-function renderMunicipalities(province, lgus, region) {
-
-    document.getElementById("municipalityTitle").innerText =
-        "Municipalities";
-
-    const municipalityPanel =
-        document.getElementById("municipalityPanel");
-
-    const sortedLGUs = [...lgus].sort(
-        (a, b) => a.name.localeCompare(b.name)
-    );
-
-    const covered = sortedLGUs.filter(lgu =>
-        getMunicipalityCount(
-            lgu.name,
-            province,
-            region
-        ) > 0
-    ).length;
-
-    const provincialParticipants = getDesignationDetails().filter(person =>
-        normalizeText(person["Official Province"]) === normalizeText(province) &&
-        !String(person["Official Municipality"] || "").trim()
-    );
-
-    const provincialDesignations = [
-        ...new Set(
-            provincialParticipants
-                .map(person => String(person["DESIGNATION / POSITION"] || "").trim())
-                .filter(Boolean)
-        )
-    ].sort();
-
-    const provinceParticipants = getProvinceParticipants(province);
-
-    let html = `
+            let html = `
         <div class="card section-card">
 
             <h3>${escapeHTML(province)}</h3>
@@ -1213,12 +1222,11 @@ function renderMunicipalities(province, lgus, region) {
             <strong>Provincial Participant Designations:</strong>
 
             <ul>
-                ${
-                    provincialDesignations.length
-                        ? provincialDesignations.map(designation =>
-                            `<li>${escapeHTML(designation)}</li>`
-                        ).join("")
-                        : "<li>-</li>"
+                ${provincialDesignations.length
+                    ? provincialDesignations.map(designation =>
+                        `<li>${escapeHTML(designation)}</li>`
+                    ).join("")
+                    : "<li>-</li>"
                 }
             </ul>
 
@@ -1250,47 +1258,47 @@ function renderMunicipalities(province, lgus, region) {
             <tbody>
     `;
 
-    const designationDetails = getDesignationDetails();
+            const designationDetails = getDesignationDetails();
 
-    sortedLGUs.forEach(lgu => {
+            sortedLGUs.forEach(lgu => {
 
-        const count = getMunicipalityCount(
-            lgu.name,
-            province,
-            region
-        );
+                const count = getMunicipalityCount(
+                    lgu.name,
+                    province,
+                    region
+                );
 
-        const municipalityDesignations = designationDetails.filter(d =>
+                const municipalityDesignations = designationDetails.filter(d =>
 
-            normalizeText(d["Official Municipality"]) ===
-            normalizeText(lgu.name) &&
+                    normalizeText(d["Official Municipality"]) ===
+                    normalizeText(lgu.name) &&
 
-            normalizeText(d["Official Province"]) ===
-            normalizeText(province)
+                    normalizeText(d["Official Province"]) ===
+                    normalizeText(province)
 
-        );
+                );
 
-        const uniquePositions = [
-            ...new Map(
-                municipalityDesignations
-                    .map(d => getDesignation(d))
-                    .filter(Boolean)
-                    .map(position => [
-                        normalizeText(position),
-                        position
-                    ])
-            ).values()
-        ];
+                const uniquePositions = [
+                    ...new Map(
+                        municipalityDesignations
+                            .map(d => getDesignation(d))
+                            .filter(Boolean)
+                            .map(position => [
+                                normalizeText(position),
+                                position
+                            ])
+                    ).values()
+                ];
 
-        const positionsHTML = uniquePositions.length
+                const positionsHTML = uniquePositions.length
 
-            ? uniquePositions.map(position =>
-                `<div>${escapeHTML(position)}</div>`
-              ).join("")
+                    ? uniquePositions.map(position =>
+                        `<div>${escapeHTML(position)}</div>`
+                    ).join("")
 
-            : '<span style="color:#888;">-</span>';
+                    : '<span style="color:#888;">-</span>';
 
-        html += `
+                html += `
             <tr class="${count > 0 ? "covered-row" : "uncovered-row"}">
 
                 <td>${escapeHTML(lgu.name)}</td>
@@ -1304,45 +1312,45 @@ function renderMunicipalities(province, lgus, region) {
             </tr>
         `;
 
-    });
+            });
 
-    html += `
+            html += `
             </tbody>
         </table>
     `;
 
-    municipalityPanel.innerHTML = html;
+            municipalityPanel.innerHTML = html;
 
-}
+        }
 
 
-// ======================================================
-// NCR MUNICIPALITY PANEL
-// 16 CITIES + 1 MUNICIPALITY
-// ======================================================
+        // ======================================================
+        // NCR MUNICIPALITY PANEL
+        // 16 CITIES + 1 MUNICIPALITY
+        // ======================================================
 
-function renderNCRMunicipalities(region) {
+        function renderNCRMunicipalities(region) {
 
-    document.getElementById("provinceTitle").innerText = "Region";
+            document.getElementById("provinceTitle").innerText = "Region";
 
-    document.getElementById("municipalityTitle").innerText =
-        "NCR Cities / Municipality";
+            document.getElementById("municipalityTitle").innerText =
+                "NCR Cities / Municipality";
 
-    const lgus = getAllLGUs().filter(
-        lgu => normalizeText(lgu.region) === normalizeText(region)
-    );
+            const lgus = getAllLGUs().filter(
+                lgu => normalizeText(lgu.region) === normalizeText(region)
+            );
 
-    lgus.sort((a, b) => a.name.localeCompare(b.name));
+            lgus.sort((a, b) => a.name.localeCompare(b.name));
 
-    const covered = lgus.filter(lgu =>
-        getMunicipalityCount(
-            lgu.name,
-            lgu.province,
-            lgu.region
-        ) > 0
-    ).length;
+            const covered = lgus.filter(lgu =>
+                getMunicipalityCount(
+                    lgu.name,
+                    lgu.province,
+                    lgu.region
+                ) > 0
+            ).length;
 
-    let html = `
+            let html = `
         <div class="card section-card">
 
             <h3>${escapeHTML(region)}</h3>
@@ -1375,47 +1383,47 @@ function renderNCRMunicipalities(region) {
             <tbody>
     `;
 
-    const designationDetails = getDesignationDetails();
+            const designationDetails = getDesignationDetails();
 
-    lgus.forEach(lgu => {
+            lgus.forEach(lgu => {
 
-        const count = getMunicipalityCount(
-            lgu.name,
-            lgu.province,
-            lgu.region
-        );
+                const count = getMunicipalityCount(
+                    lgu.name,
+                    lgu.province,
+                    lgu.region
+                );
 
-        const municipalityDesignations = designationDetails.filter(d =>
+                const municipalityDesignations = designationDetails.filter(d =>
 
-            normalizeText(d["Official Municipality"]) ===
-            normalizeText(lgu.name) &&
+                    normalizeText(d["Official Municipality"]) ===
+                    normalizeText(lgu.name) &&
 
-            normalizeText(d["Official Region"]) ===
-            normalizeText(region)
+                    normalizeText(d["Official Region"]) ===
+                    normalizeText(region)
 
-        );
+                );
 
-        const uniquePositions = [
-            ...new Map(
-                municipalityDesignations
-                    .map(d => getDesignation(d))
-                    .filter(Boolean)
-                    .map(position => [
-                        normalizeText(position),
-                        position
-                    ])
-            ).values()
-        ];
+                const uniquePositions = [
+                    ...new Map(
+                        municipalityDesignations
+                            .map(d => getDesignation(d))
+                            .filter(Boolean)
+                            .map(position => [
+                                normalizeText(position),
+                                position
+                            ])
+                    ).values()
+                ];
 
-        const positionsHTML = uniquePositions.length
+                const positionsHTML = uniquePositions.length
 
-            ? uniquePositions.map(position =>
-                `<div>${escapeHTML(position)}</div>`
-              ).join("")
+                    ? uniquePositions.map(position =>
+                        `<div>${escapeHTML(position)}</div>`
+                    ).join("")
 
-            : '<span style="color:#888;">-</span>';
+                    : '<span style="color:#888;">-</span>';
 
-        html += `
+                html += `
             <tr class="${count > 0 ? "covered-row" : "uncovered-row"}">
 
                 <td>${escapeHTML(lgu.name)}</td>
@@ -1429,32 +1437,33 @@ function renderNCRMunicipalities(region) {
             </tr>
         `;
 
-    });
+            });
 
-    html += `
+            html += `
             </tbody>
         </table>
     `;
 
-    document.getElementById("municipalityPanel").innerHTML = html;
+            document.getElementById("municipalityPanel").innerHTML = html;
 
-}
+        }
 
 
-// ======================================================
-// CLOSE MODALS WITH ESCAPE KEY
-// ======================================================
+        // ======================================================
+        // CLOSE MODALS WITH ESCAPE KEY
+        // ======================================================
 
-document.addEventListener("keydown", event => {
+        document.addEventListener("keydown", event => {
 
-    if (event.key === "Escape") {
-        closeMayors();
-        closeOtherParticipants();
-    }
+            if (event.key === "Escape") {
+                closeMayors();
+                closeOtherParticipants();
+            }
 
-});
+        });
 
-</script>
+    </script>
 
 </body>
+
 </html>
